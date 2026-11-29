@@ -11,13 +11,13 @@ winget install --id OpenJS.NodeJS.LTS
 winget install --id Git.Git
 ```
 
-Install the native Claude Code CLI:
+Install the native Claude Code CLI (`claude.exe`, used for live lesson runs on Windows):
 
 ```powershell
 irm https://claude.ai/install.ps1 | iex
 ```
 
-Open a new PowerShell window. Run the checks in the shell. The last command opens Claude Code for sign-in and SOLO 0:
+Open a new PowerShell window. Run the checks in the shell (if execution policy blocks `npm.ps1`, run `npm.cmd` in place of `npm`, such as `npm.cmd ci`, `npm.cmd run doctor`, and `npm.cmd run verify`, without changing the execution policy). The last command opens Claude Code for sign-in and SOLO 0:
 
 ```powershell
 git clone https://github.com/AetherLink-bv/aetherlink-day4-n8n-to-agent.git
