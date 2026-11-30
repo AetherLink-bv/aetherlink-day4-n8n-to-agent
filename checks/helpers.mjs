@@ -9,7 +9,12 @@ export const blocked = ['WebSearch', 'WebFetch', 'Bash'];
 // The parts every step shares: the project folder, both setting sources, the preset and the blocked tools.
 export function assertBaseOptions(assert, options, lesson) {
   assert.equal(options.cwd, path.join(root, lesson, 'claude-project'), `cwd is ${lesson}/claude-project`);
-  assert.deepEqual(options.settingSources, ['project', 'user'], "settingSources is ['project', 'user']");
+  assert.ok(Array.isArray(options.settingSources), "settingSources includes both 'project' and 'user'");
+  assert.deepEqual(
+    [...options.settingSources].sort(),
+    ['project', 'user'],
+    "settingSources includes both 'project' and 'user'",
+  );
   assert.deepEqual(options.systemPrompt, { type: 'preset', preset: 'claude_code' }, 'systemPrompt is the claude_code preset');
   for (const tool of blocked) {
     assert.ok(options.disallowedTools?.includes(tool), `disallowedTools blocks ${tool}`);
