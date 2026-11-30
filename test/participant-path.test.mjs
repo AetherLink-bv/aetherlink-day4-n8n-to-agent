@@ -15,14 +15,17 @@ test('participant docs give one 1-to-1 route with a check for each build step', 
     '## Assignment 1 ·',
     '### Assignment 1b ·',
     '## Assignment 2 ·',
-    '## Assignment 3 ·',
+    '## Assignment 3a ·',
+    '## Assignment 3b ·',
     '## Assignment 4 ·',
   ]) {
     assert.ok(solo.includes(heading), `SOLO.md has ${heading}`);
   }
+  assert.ok(scripts['check:mcp'], 'step 3a has check:mcp');
+  assert.match(participantPart, /npm run check:mcp[\s\S]{0,400}(?:pass|passes|all pass)/, 'Assignment 3a stops on check:mcp');
   for (const step of [1, 2, 3]) {
     assert.ok(scripts[`check:${step}`] && scripts[`lesson${step}`], `step ${step} has a check and a lesson script`);
-    assert.match(participantPart, new RegExp(`npm run check:${step}[\\s\\S]{0,400}(?:pass|passes|both pass)`), `Assignment ${step} stops on its check`);
+    assert.match(participantPart, new RegExp(`npm run check:${step}[\\s\\S]{0,400}(?:pass|passes|both pass|all pass)`), `Assignment ${step} stops on its check`);
     assert.match(participantPart, new RegExp(`Do not run lesson${step}`), `Claude Code does not start Assignment ${step}'s live run`);
     assert.match(participantPart, new RegExp(`npm run lesson${step} -- WL-\\d{4}`), `Assignment ${step} gives a Day 3 WL ticket live command`);
   }
