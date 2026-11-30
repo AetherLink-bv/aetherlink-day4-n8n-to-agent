@@ -13,8 +13,8 @@ test('the starter leaves every build step to the participant', () => {
   }
 });
 
-test('one starter contains the lesson sources and runs the bundled A5 exercise offline', () => {
-  for (const file of ['n8n/day3-review-queue.json', 'n8n/support-triage.json', 'docs/sample-trace.md', 'docs/memory-lab/T-001.md', 'docs/memory-lab/T-002.md']) {
+test('one starter contains the lesson sources and runs the bundled Assignment 4 exercise offline', () => {
+  for (const file of ['n8n/day3-review-queue.json', 'bonus/BONUS.md', 'docs/sample-trace.md', 'docs/memory-lab/T-001.md', 'docs/memory-lab/T-002.md']) {
     assert.ok(read(file).trim(), file);
   }
   execFileSync(process.execPath, ['day4-sdk-parity/verify.mjs'], { cwd: root });

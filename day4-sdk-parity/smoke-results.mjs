@@ -5,9 +5,9 @@ import { routeAndSave } from './route-and-save.mjs';
 
 const temporary = mkdtempSync(path.join(os.tmpdir(), 'day4-result-'));
 const cases = [
-  ['MSG-01', 'low', 'Here is how to find the receipt.'],
-  ['MSG-06', 'medium', 'We acknowledge that the portal shows the old company logo.'],
-  ['MSG-05', 'high', 'A person must review this payment issue.'],
+  ['WL-1027', 'low', 'Could you confirm which invoice period you need?'],
+  ['WL-9001', 'medium', 'Could you share the invoice number so it can be checked?'],
+  ['WL-1026', 'high', 'A person must review this duplicate charge issue.'],
 ];
 
 try {

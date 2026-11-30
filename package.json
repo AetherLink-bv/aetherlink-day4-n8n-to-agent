@@ -21,7 +21,7 @@
     "parity:check": "node day4-sdk-parity/verify.mjs",
     "smoke:mcp": "node 03-mcp/support-mcp/smoke.mjs",
     "test": "node --test --test-concurrency=2 \"test/*.test.mjs\"",
-    "verify": "npm test && npm run smoke:mcp && npm run lesson1 -- MSG-01 --dry-run && npm run chat -- --dry-run"
+    "verify": "npm test && npm run smoke:mcp && npm run lesson1 -- WL-1026 --dry-run && npm run chat -- --dry-run"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.281",

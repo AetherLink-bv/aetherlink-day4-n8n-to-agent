@@ -1,26 +1,26 @@
 [
   {
     "route": "low",
-    "message_id": "MSG-01",
+    "message_id": "WL-1027",
     "customer_id": "CUST-004",
     "customer_type": "Standard",
-    "subject": "THIS IS RIDICULOUS!!!",
-    "message": "I have been trying for ten minutes to find where I can download last month's receipt. Why is this so difficult? Please send me the receipt or tell me where to find it."
+    "subject": "Copy of invoice",
+    "message": "Please send me a copy of my invoice. I cannot find it in the account area."
   },
   {
     "route": "medium",
-    "message_id": "MSG-06",
-    "customer_id": "CUST-005",
-    "customer_type": "Enterprise",
-    "subject": "URGENT!!! My logo is wrong!!!",
-    "message": "Your portal is showing our old company logo and this is completely unacceptable!!! Fix it NOW please."
+    "message_id": "WL-9001",
+    "customer_id": "CUST-002",
+    "customer_type": "Premium",
+    "subject": "Invoice amount looks wrong",
+    "message": "The amount on my latest invoice looks wrong. Can someone check it?"
   },
   {
     "route": "high",
-    "message_id": "MSG-05",
+    "message_id": "WL-1026",
     "customer_id": "CUST-003",
     "customer_type": "Enterprise",
-    "subject": "Possible duplicate charges",
-    "message": "Hi, our finance team sees the same €4,850 payment charged three times. Please investigate urgently because this affects today's cash position."
+    "subject": "Ticket 147 · Charged twice",
+    "message": "I was charged twice. I need this fixed today or I will file a complaint."
   }
 ]
