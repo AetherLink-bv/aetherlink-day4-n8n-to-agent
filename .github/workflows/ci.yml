@@ -29,8 +29,11 @@ jobs:
       - run: npm ci
       - run: npm run verify
       - name: The starter still has every TODO
-        if: github.ref_name != 'trainer/solution' && github.head_ref != 'trainer/solution'
+        if: github.ref_name != 'trainer/solution' && github.head_ref != 'trainer/solution' && github.base_ref != 'trainer/solution'
         run: npm run check:starter
+      - name: All solved steps pass on trainer/solution
+        if: github.ref_name == 'trainer/solution' || github.head_ref == 'trainer/solution' || github.base_ref == 'trainer/solution'
+        run: npm run check:1 && npm run check:2 && npm run check:3 && npm run parity:check
   docker:
     name: Docker offline verification
     runs-on: ubuntu-latest
