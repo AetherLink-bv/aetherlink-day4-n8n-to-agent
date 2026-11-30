@@ -12,9 +12,9 @@ const read = file => readFileSync(path.join(lab, file), 'utf8');
 const cases = JSON.parse(read('cases.json'));
 assert.deepEqual(cases.map(item => item.route), ['low', 'medium', 'high']);
 assert.deepEqual(cases.map(item => [item.message_id, item.customer_id, item.customer_type]), [
-  ['MSG-01', 'CUST-004', 'Standard'],
-  ['MSG-06', 'CUST-005', 'Enterprise'],
-  ['MSG-05', 'CUST-003', 'Enterprise'],
+  ['WL-1027', 'CUST-004', 'Standard'],
+  ['WL-9001', 'CUST-002', 'Premium'],
+  ['WL-1026', 'CUST-003', 'Enterprise'],
 ]);
 
 const projectMessages = parseMessages(readFileSync(path.join(project, 'docs', 'customer-messages.md'), 'utf8'));

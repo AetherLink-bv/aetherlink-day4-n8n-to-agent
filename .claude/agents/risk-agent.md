@@ -1,5 +1,5 @@
 ---
 name: risk-agent
-description: TODO (Step 2): copy the tool description of the Risk Agent node in n8n/support-triage.json.
+description: TODO (Step 2): copy the tool description of the Risk Agent node in n8n/day3-review-queue.json.
 ---
-TODO (Step 2): copy the system message of the Risk Agent node.
+TODO (Step 2): copy the system message of the Risk Agent node in n8n/day3-review-queue.json.

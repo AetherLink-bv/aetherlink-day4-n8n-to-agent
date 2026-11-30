@@ -4,7 +4,7 @@ This follow-on uses the same participant repository as Day 4. It adds the final 
 
 ## Run the offline check from the starter
 
-1. Start with the Day 4 starter after `npm ci`. A5 uses its bundled reference implementation, so it works even while earlier assignment checks are red.
+1. Start with the Day 4 starter after `npm ci`. Assignment 4 uses this bundled reference implementation, so it works even while earlier checks are red.
 2. Open a terminal in the project root, the folder that contains
    `package.json`.
 3. Confirm that the bundled folder `day4-sdk-parity/` exists. Use this copy.
@@ -35,9 +35,9 @@ Run every command below from the project root. Do not change into
 `day4-sdk-parity/`.
 
 ```sh
-node day4-sdk-parity/run.mjs MSG-01
-node day4-sdk-parity/run.mjs MSG-06
-node day4-sdk-parity/run.mjs MSG-05
+node day4-sdk-parity/run.mjs WL-1027
+node day4-sdk-parity/run.mjs WL-9001
+node day4-sdk-parity/run.mjs WL-1026
 ```
 
 To try your own text, use the terminal equivalent of one Day 3 chat message. Set the fictional customer with `--customer` and enter the message with `--message`. This command starts a live run:
