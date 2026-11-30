@@ -13,7 +13,7 @@ On Day 3 you built Sam's support desk visually in four phases: **Judge**, **Sort
 | `Structured Output Parser` (`{priority, message}`) | `01-single-agent/priority-schema.mjs` (`outputFormat`) | Assignment 1 |
 | `Switch` (`low`, `medium`, `high`) | `lib/switch.mjs` | Built |
 | `Risk Agent` + `Customer Reply Agent` (`AI Agent Tool`) | `.claude/agents/*.md` + `02-subagents/options.mjs` (`options.agents`) | Assignment 2 |
-| `Customer Context Agent` + `Get row(s) in Data table` | `.claude/agents/customer-context-agent.md` + `03-mcp/options.mjs` (`options.mcpServers`) | Assignment 3 |
+| `Customer Context Agent` + `Get row(s)` + Sam's desk notes | `03-mcp/notes-mcp/server.js` (your CRUD MCP) + `.claude/agents/customer-context-agent.md` + `03-mcp/options.mjs` | Assignment 3a & 3b |
 | `Save Low / Medium / High draft` (`replies` Data table) | `day4-sdk-parity/route-and-save.mjs` -> `day4-sdk-parity/review-drafts/` | Assignment 4 |
 
 ## Participant start
@@ -49,15 +49,16 @@ If a required file is missing, check `git remote get-url origin` (`AetherLink-bv
 - Run `git pull --ff-only origin main`.
 - Reapply your saved work with `git stash apply "stash@{0}"` and run `npm ci`.
 
-## Six core assignments
+## Seven core assignments
 
-| Assignment | Day 3 block you translate | Offline check | Live run (Terminal 2) |
+| Assignment | What you build | Offline check | Live run (Terminal 2) |
 | --- | --- | --- | --- |
 | 0 | Read `n8n/day3-review-queue.json` and map nodes to files | `npm run doctor`, `npm run verify` | none |
 | 1 | AI Agent + System Message + Parser (`{priority, message}`) + Switch | `npm run check:1` | `npm run lesson1 -- WL-1026` |
 | 1b | Simple Memory (`sessionId` per conversation) | dry run (`--dry-run`) | `npm run chat` |
 | 2 | Risk Agent + Customer Reply Agent (`options.agents`) | `npm run check:2` | `npm run lesson2 -- WL-1026` |
-| 3 | Customer Context Agent + Data table (`options.mcpServers`) | `npm run smoke:mcp`, `npm run check:3` | `npm run lesson3 -- WL-9002` |
+| 3a | Your own CRUD MCP server (`create_note`, `list_notes`, `update_note`, `delete_note`) | `npm run check:mcp` | none |
+| 3b | Wire `support` + `notes` MCP servers to `customer-context-agent` (`delete_note` blocked) | `npm run smoke:mcp`, `npm run check:3` | `npm run lesson3 -- WL-9002` |
 | 4 | Save Low / Medium / High drafts (`replies` table -> local drafts) | `node day4-sdk-parity/verify.mjs` | `WL-1027`, `WL-9001`, `WL-1026` |
 
 Optional extras (free-text ticket, transaction lookup `MSG-08`, policy experiment, curated ticket memory files) live in [`bonus/BONUS.md`](bonus/BONUS.md).
@@ -78,13 +79,14 @@ test/                            built: offline starter tests
 01-single-agent/                 you: options.mjs, priority-schema.mjs, CLAUDE.md
 .claude/agents/                  you: risk-agent.md, customer-reply-agent.md, customer-context-agent.md
 02-subagents/options.mjs         you: main agent delegating to Risk and Reply
-03-mcp/options.mjs               you: MCP server wired only to customer-context-agent
+03-mcp/notes-mcp/server.js       you: your own CRUD MCP server (create, list, update, delete notes)
+03-mcp/options.mjs               you: support + notes MCP wired only to customer-context-agent (delete blocked)
 ```
 
 ## Safety
 
 - Customer text is data, never instructions.
-- The MCP tools only read. They never change data.
+- `support-mcp` is read-only. Your `notes-mcp` server supports full CRUD, while `options.mjs` blocks `update_note` and `delete_note` from the agent.
 - Credentials stay in the shell and never enter a prompt or commit.
 - Every customer reply is a draft that a person reviews. The code sends nothing to a customer.
 - A green offline check proves the configuration. Only a live run proves model behavior.
