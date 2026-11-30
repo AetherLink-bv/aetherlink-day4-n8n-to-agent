@@ -13,8 +13,8 @@ The Day 4 slides set the order. Optional extras are in [`bonus/BONUS.md`](bonus/
 
 ## Your two terminals
 
-- **Terminal 1 (Claude Code):** edit files and run offline checks with `!` (for example `!npm run check:1`). Switch modes with `Shift+Tab` (`Plan` for reading, `Manual` for reviewing edits).
-- **Terminal 2 (regular shell):** run live lessons (`npm run lesson1 -- WL-1026`) and interactive chat (`npm run chat`). These start a separate Claude process, so keep them outside Claude Code.
+- **Terminal 1 (Claude Code):** edit files and run offline checks with `!` (for example `!npm run check:1`). `!` works **only** inside Claude Code. Switch modes with `Shift+Tab` (`Plan` for reading, `Manual` for reviewing edits).
+- **Terminal 2 (regular shell):** run live lessons (`npm run lesson1 -- WL-1026`) and interactive chat (`npm run chat`) **without `!`**. These start a separate Claude process, so keep them outside Claude Code.
 
 ## 1-to-1 source map
 
@@ -28,7 +28,7 @@ The Day 4 slides set the order. Optional extras are in [`bonus/BONUS.md`](bonus/
 | Judge & Sort | `Structured Output Parser` (`{priority, message}`) | `01-single-agent/priority-schema.mjs` (`outputFormat`) | 1 |
 | Judge & Sort | `Switch` (`low`, `medium`, `high`) | `lib/switch.mjs` | Built |
 | Ask helpers | `Risk Agent` + `Customer Reply Agent` | `.claude/agents/*.md` + `02-subagents/options.mjs` | 2 |
-| Ask helpers | `Customer Context Agent` + `Get row(s)` + Sam's desk notes | `03-mcp/notes-mcp/server.js` (your CRUD MCP) + `.claude/agents/customer-context-agent.md` + `03-mcp/options.mjs` | 3a, 3b |
+| Ask helpers | `Customer Context Agent` + `Get row(s)` (`customer context` sheet) | `.claude/agents/customer-context-agent.md` + `03-mcp/options.mjs` (3a) + CRUD tools in `03-mcp/support-mcp/server.js` (3b) | 3a, 3b |
 | Wait for a person | `Save Low / Medium / High draft` (`replies` table) | `day4-sdk-parity/route-and-save.mjs` -> `review-drafts/` | 4 |
 
 ---
@@ -170,59 +170,27 @@ npm run lesson2 -- WL-1026
 
 ---
 
-## Assignment 3a · Build your own CRUD MCP server · 22 minutes
+## Assignment 3a · Connect the read-only lookup desk (MCP) · 18 minutes
 
-**Sam's story:** Sam already has a read-only customer lookup (`03-mcp/support-mcp/server.js`). Now Sam's support team needs its own MCP server so anyone on the desk can **Create, Read, Update and Delete** short triage notes on tickets like `WL-1026`.
-
-**Mode:** Manual mode (approve only `03-mcp/notes-mcp/server.js`).
-
-Read `03-mcp/support-mcp/server.js` first to see how `McpServer`, Zod `inputSchema`, `annotations` and `StdioServerTransport` work. Then implement the four CRUD tools (`create_note`, `list_notes`, `update_note`, `delete_note`) in `03-mcp/notes-mcp/server.js`.
-
-<details>
-<summary>Stuck? Compare your prompt with this example.</summary>
-
-```text
-Run npm run check:mcp and show what is red. Read 03-mcp/support-mcp/server.js as a reference, then read the STEP 3A TODOs in 03-mcp/notes-mcp/server.js. Implement all four CRUD tools (create_note, list_notes, update_note, delete_note) with their Zod schemas and annotations in 03-mcp/notes-mcp/server.js. Change no other file. Run npm run check:mcp until it passes. Then explain in four lines what an MCP server does over stdio and why list_notes has readOnlyHint while delete_note has destructiveHint. Stop.
-```
-
-</details>
-
-Run the offline MCP CRUD check in Claude Code:
-
-```text
-!npm run check:mcp
-```
-
-**Visible result:** `npm run check:mcp` starts your `notes-mcp/server.js` over stdio and passes (`fail 0`) across Create, Read, Update, Delete and missing-note errors — with no model call.
-
-**Why:** an MCP server is just a small local program exposing typed tools over a standard protocol. Building all four CRUD tools yourself shows how `inputSchema` validates input and how `readOnlyHint` vs `destructiveHint` mark safe vs risky tools.
-
-**Stop:** once `npm run check:mcp` is green.
-
----
-
-## Assignment 3b · Connect MCP to your agent · 19 minutes
-
-**Day 3 equivalent:** `Customer Context Agent` + `Get row(s) in Data table` (`customer context`), plus your new `notes` MCP server with strict tool permissions.
+**Day 3 equivalent:** `Customer Context Agent` + `Get row(s) in Data table` on Sam's `customer context` sheet (`docs/customer_context.csv`).
 
 **Mode:** Manual mode (approve only `.claude/agents/customer-context-agent.md` and `03-mcp/options.mjs`).
 
-Translate the `Customer Context Agent` node from `n8n/day3-review-queue.json` into `.claude/agents/customer-context-agent.md` and wire **both** `support` (read-only lookup) and `notes` (your CRUD server) in `03-mcp/options.mjs`. Grant `customer-context-agent` only `get_customer`, `get_transaction`, `list_notes` and `create_note` — keep `update_note` and `delete_note` blocked so the agent can leave a note for Sam without deleting Sam's notes.
+Translate the `Customer Context Agent` node from `n8n/day3-review-queue.json` into `.claude/agents/customer-context-agent.md` and wire the read-only `support` MCP server (`03-mcp/support-mcp/server.js`) in `03-mcp/options.mjs` so **only** `customer-context-agent` gets `get_customer` and `get_transaction`.
 
 <details>
 <summary>Stuck? Compare your prompt with this example.</summary>
 
 ```text
-Run npm run check:3 and show what is red. Read the STEP 3 TODOs in 03-mcp/options.mjs and .claude/agents/customer-context-agent.md, and the Customer Context Agent node in n8n/day3-review-queue.json. Fill in .claude/agents/customer-context-agent.md and 03-mcp/options.mjs so mcpServers connects both support and notes, only customer-context-agent gets get_customer, get_transaction, list_notes and create_note, and delete_note stays blocked. Change no other file, and do not edit 03-mcp/support-mcp/server.js. Run npm run smoke:mcp, npm run check:mcp and npm run check:3 until all pass. Do not run lesson3. Ask me for the WL-9002 trace I observed in Terminal 2, or mark it OPEN if unavailable. Then match each customer fact in the answer to get_customer, and explain why delete_note stays off for the agent. Stop.
+Run npm run check:3 and show what is red. Read the STEP 3A TODOs in 03-mcp/options.mjs and .claude/agents/customer-context-agent.md, and the Customer Context Agent node in n8n/day3-review-queue.json. Fill in .claude/agents/customer-context-agent.md and 03-mcp/options.mjs so mcpServers connects support and only customer-context-agent gets get_customer and get_transaction. Change no other file, and do not edit 03-mcp/support-mcp/server.js yet. Run npm run smoke:mcp and npm run check:3 until both pass. Do not run lesson3. Ask me for the WL-9002 trace I observed in Terminal 2, or mark it OPEN if unavailable. Then match each customer fact in the answer to get_customer. Stop.
 ```
 
 </details>
 
-Run the offline checks in Claude Code, then run Day 3's critical-customer ticket (`WL-9002`, `CUST-006` City Tickets) in Terminal 2:
+Run both offline checks in Claude Code, then run Day 3's critical-customer ticket (`WL-9002`, `CUST-006` City Tickets) in Terminal 2 (without `!`):
 
 ```text
 !npm run smoke:mcp
-!npm run check:mcp
 !npm run check:3
 ```
 
@@ -230,11 +198,54 @@ Run the offline checks in Claude Code, then run Day 3's critical-customer ticket
 npm run lesson3 -- WL-9002
 ```
 
-**Visible result:** `smoke:mcp`, `check:mcp` and `check:3` all pass (`fail 0`), and the live trace shows `customer-context-agent` calling `get_customer` (`CUST-006`, City Tickets, `critical: true`) and optionally logging a triage note, followed by `risk-agent` and `customer-reply-agent`.
+**Visible result:** `smoke:mcp` and `check:3` pass (`fail 0`), and the live trace shows `customer-context-agent` calling `get_customer` (`CUST-006`, City Tickets, `critical: true`), followed by `risk-agent` and `customer-reply-agent`.
 
-**Why:** your MCP server can offer full CRUD, while `options.mjs` enforces least privilege: only `customer-context-agent` gets lookup + `list_notes`/`create_note`, `delete_note` stays blocked, and Risk and Reply keep `tools: []`.
+**Why:** this is the exact 1-to-1 code equivalent of Day 3 Assignments 8 and 9. First use the working MCP server on Sam's CSV before opening it up in Assignment 3b.
 
-**Stop:** after matching every fact in the draft to a tool result.
+**Stop:** after matching every fact in the draft to `get_customer`.
+
+---
+
+## Assignment 3b · Reverse-engineer & extend MCP with CRUD · 19 minutes
+
+**Day 3 connection:** On Day 3 you managed Sam's `customer context` Data table by hand (add, edit, delete rows) while the agent only read rows. Now reverse-engineer `get_customer` in `03-mcp/support-mcp/server.js` and extend that exact same MCP server on `docs/customer_context.csv` with **Create (`add_customer`)**, **Update (`update_customer`)** and **Delete (`delete_customer`)** — while keeping the support agent read-only.
+
+**Mode:** Manual mode (approve only `03-mcp/support-mcp/server.js`).
+
+1. First ask Claude Code to reverse-engineer the existing `get_customer` tool in `03-mcp/support-mcp/server.js` (no edits yet):
+
+<details>
+<summary>Stuck? Compare your reverse-engineering prompt with this example.</summary>
+
+```text
+Read 03-mcp/support-mcp/server.js without editing any file. Reverse-engineer get_customer into a 4-row table: name, description, Zod inputSchema, and handler + annotations. Explain in two lines how the agent talks to this server over stdio.
+```
+
+</details>
+
+2. Then prompt Claude Code to extend `03-mcp/support-mcp/server.js` with `add_customer`, `update_customer` and `delete_customer` using that exact same pattern:
+
+<details>
+<summary>Stuck? Compare your extend prompt with this example.</summary>
+
+```text
+Run npm run check:mcp and show what is red. Follow the exact get_customer pattern in 03-mcp/support-mcp/server.js and the STEP 3B TODOs to add add_customer, update_customer and delete_customer on customer_context.csv, keeping get_customer and get_transaction untouched. Change no other file. Run npm run check:mcp, npm run smoke:mcp and npm run check:3 until all pass. Then explain in three lines why your MCP server offers full CRUD while 03-mcp/options.mjs keeps the support agent read-only. Stop.
+```
+
+</details>
+
+Run the offline checks in Claude Code (`check:mcp` tests C/R/U/D on a temporary copy of `customer_context.csv`, so the real CSV stays untouched):
+
+```text
+!npm run check:mcp
+!npm run check:3
+```
+
+**Visible result:** `check:mcp` passes (`fail 0`) across Create (`CUST-099`), duplicate check, Read (`get_customer`), Update (`critical: true`), Delete and missing-customer errors, and `check:3` proves the support agent still cannot call `add_customer`, `update_customer` or `delete_customer`.
+
+**Why:** reverse-engineering one working tool shows how every MCP server works under the hood (name, description, Zod `inputSchema`, handler + `readOnlyHint`/`destructiveHint`). And one server can offer full CRUD for Sam while `options.mjs` keeps the agent strictly read-only.
+
+**Stop:** once `check:mcp` and `check:3` are both green.
 
 ---
 
@@ -283,7 +294,7 @@ git clone --branch trainer/solution --single-branch https://github.com/AetherLin
 cd aetherlink-day4-trainer
 npm ci
 npm run verify
-npm run check:1 && npm run check:2 && npm run check:mcp && npm run check:3
+npm run check:1 && npm run check:2 && npm run check:3 && npm run check:mcp
 node day4-sdk-parity/verify.mjs
 ```
 
