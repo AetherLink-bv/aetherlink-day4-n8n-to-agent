@@ -12,11 +12,11 @@ test('Step 1: the options give one agent that only reads and answers', () => {
   assert.deepEqual(options.outputFormat, { type: 'json_schema', schema: prioritySchema }, 'outputFormat uses prioritySchema');
 });
 
-test('Step 1: the schema is the form with priority and reason', () => {
+test('Step 1: the schema is the Day 3 parser form with priority and message', () => {
   assert.equal(prioritySchema.type, 'object');
   assert.deepEqual(prioritySchema.properties?.priority, { type: 'string', enum: ['low', 'medium', 'high'] });
-  assert.equal(prioritySchema.properties?.reason?.type, 'string');
-  assert.deepEqual([...(prioritySchema.required ?? [])].sort(), ['priority', 'reason']);
+  assert.equal(prioritySchema.properties?.message?.type, 'string');
+  assert.deepEqual([...(prioritySchema.required ?? [])].sort(), ['message', 'priority']);
   assert.equal(prioritySchema.additionalProperties, false, 'additionalProperties is false: no extra fields');
 });
 

@@ -14,14 +14,11 @@ test('the participant route contains the shared deck commands', () => {
 });
 
 test('the final Day 3 sources are bundled and sanitized', () => {
-  for (const file of ['n8n/day3-review-queue.json']) {
-    const source = read(file);
-    const workflow = JSON.parse(source);
-    assert.ok(Array.isArray(workflow.nodes) && workflow.nodes.length > 0, `${file} has nodes`);
-    assert.doesNotMatch(source, /"credentials"|"webhookId"|"cachedResultUrl"/);
-  }
+  const source = read('n8n/day3-review-queue.json');
+  const workflow = JSON.parse(source);
+  assert.ok(Array.isArray(workflow.nodes) && workflow.nodes.length > 0, 'day3-review-queue.json has nodes');
+  assert.doesNotMatch(source, /"credentials"|"webhookId"|"cachedResultUrl"/);
 
-  const workflow = JSON.parse(read('n8n/day3-review-queue.json'));
   const names = workflow.nodes.map(node => node.name);
   for (const name of [
     'When chat message received',
@@ -44,7 +41,7 @@ test('the final Day 3 sources are bundled and sanitized', () => {
   }
 });
 
-test('SOLO 5 bundles the parity exercise and its three sub-agents', () => {
+test('Assignment 4 bundles the parity exercise and optional extras live in bonus/', () => {
   for (const file of [
     'day4-sdk-parity/verify.mjs',
     'day4-sdk-parity/run.mjs',
@@ -52,5 +49,6 @@ test('SOLO 5 bundles the parity exercise and its three sub-agents', () => {
     'day4-sdk-parity/agents/customer-context-agent.md',
     'day4-sdk-parity/agents/risk-agent.md',
     'day4-sdk-parity/agents/customer-reply-agent.md',
+    'bonus/BONUS.md',
   ]) assert.ok(existsSync(file), `${file} is bundled`);
 });

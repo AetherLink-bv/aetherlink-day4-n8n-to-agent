@@ -1,285 +1,250 @@
-# Workshop 4 · Build the n8n support app with Claude Code
+# Workshop 4 · Translate Day 3 (n8n) 1-to-1 to the Claude Agent SDK
 
-You rebuild the Workshop 3 n8n support flow as a Claude Agent SDK app. The
-starter already contains the plumbing: the runner, the read-only MCP server and
-the tests. You build only the Agent SDK parts, one step at a time.
+You rebuild your Day 3 n8n support workflow (`n8n/day3-review-queue.json`) as a Claude Agent SDK app. The plumbing is already built: the runner, the Switch, the read-only MCP server and the offline checks. You fill in the Agent SDK parts, one Day 3 block at a time.
 
-The Workshop 4 slides determine the order. If the materials conflict, follow
-the slides.
+The Day 4 slides set the order. Optional extras are in [`bonus/BONUS.md`](bonus/BONUS.md).
 
-## Every assignment is the same loop
+## How each assignment works
 
-1. **Paste the prompt.** Claude Code first shows the red check, then fills in the TODOs of that step.
-2. **The check goes green.** `npm run check:1`, `check:2` or `check:3` tells
-   you that your step matches the reference. Everyone gets the same result.
-3. **One real run.** You see the agent work on a fictional ticket.
-4. **Claude Code explains why.** You read the explanation.
-5. **Test it yourself.** You type the same check and the same run in a second
-   terminal, and compare your screen with the slide.
+1. **See the Day 3 block.** Know which n8n node you are translating into code.
+2. **Write your prompt in Claude Code.** State the source (`n8n/day3-review-queue.json`), the files to edit, and the check that must pass. Open the example below if you get stuck.
+3. **Offline check goes green.** `npm run check:1`, `check:2` or `check:3` verifies your files with no model call. A red check at the start is expected.
+4. **One live run in Terminal 2.** Test your agent on the exact Day 3 tickets (`WL-1026`, `WL-1027`, `WL-9001`, `WL-9002`).
 
-A check is red before you start. That is correct. If a check stays red, give
-Claude Code the failed line and ask for the smallest fix.
+## Your two terminals
 
-## Source contract
+- **Terminal 1 (Claude Code):** edit files and run offline checks with `!` (for example `!npm run check:1`). Switch modes with `Shift+Tab` (`Plan` for reading, `Manual` for reviewing edits).
+- **Terminal 2 (regular shell):** run live lessons (`npm run lesson1 -- WL-1026`) and interactive chat (`npm run chat`). These start a separate Claude process, so keep them outside Claude Code.
 
-[`n8n/day3-review-queue.json`](n8n/day3-review-queue.json) is the final
-sanitized Day 3 workflow. [`n8n/support-triage.json`](n8n/support-triage.json)
-is the smaller starter snapshot used by Steps 1 to 3. Both files contain no
-credentials. Do not import or activate them.
+## 1-to-1 source map
 
-| n8n | Agent SDK | Step |
-| --- | --- | --- |
-| AI Agent → System Message | `claude-project/CLAUDE.md`, loaded by `settingSources` | 1 |
-| AI Agent settings | `options` passed to `query()` | 1 |
-| Structured Output Parser | `outputFormat` with a JSON Schema | 1 |
-| Risk Agent and Customer Reply Agent tools | `options.agents` and `.claude/agents/*.md` | 2 |
-| Customer Context Agent and Get row(s) | one more agent and `options.mcpServers` | 3 |
-| Switch | `lib/switch.mjs`, already built | all |
+`n8n/day3-review-queue.json` is the single source for Day 4. It contains no credentials. Do not import or activate it.
 
-The app asks Customer Context first, Risk second and Customer Reply last. It
-returns `{priority, message}`. Every reply is a draft. Nothing sends a message.
-Transaction lookup is an extension to the n8n source.
+| Day 3 phase | Day 3 n8n node | Day 4 Agent SDK file | Assignment |
+| --- | --- | --- | --- |
+| Judge & Sort | `When chat message received` + `Simple Memory` | `lib/chat.mjs` (`resume: sessionId`) | Built (tested in 1b) |
+| Judge & Sort | `AI Agent` -> System Message | `01-single-agent/claude-project/CLAUDE.md` | 1 |
+| Judge & Sort | `AI Agent` -> Settings | `01-single-agent/options.mjs` (`query()` options) | 1 |
+| Judge & Sort | `Structured Output Parser` (`{priority, message}`) | `01-single-agent/priority-schema.mjs` (`outputFormat`) | 1 |
+| Judge & Sort | `Switch` (`low`, `medium`, `high`) | `lib/switch.mjs` | Built |
+| Ask helpers | `Risk Agent` + `Customer Reply Agent` | `.claude/agents/*.md` + `02-subagents/options.mjs` | 2 |
+| Ask helpers | `Customer Context Agent` + `Get row(s) in Data table` | `.claude/agents/customer-context-agent.md` + `03-mcp/options.mjs` (`mcpServers`) | 3 |
+| Wait for a person | `Save Low / Medium / High draft` (`replies` table) | `day4-sdk-parity/route-and-save.mjs` -> `review-drafts/` | 4 |
 
-## SOLO 0 · Read the n8n flow · 5 minutes
+---
 
-Start Claude Code in your clone, as the README shows. Paste:
+## Assignment 0 · Read the Day 3 n8n flow · 16 minutes
+
+**Mode:** Plan mode (read-only; changes no file).
+
+Start Claude Code in your clone (see `README.md`). Run both offline checks first:
 
 ```text
-Read n8n/day3-review-queue.json, n8n/support-triage.json and the Source contract in SOLO.md. Change no file. Show one comparison table with these columns: Day 3 part, final Day 3 node, starter snapshot node, and Agent SDK file that replaces it. Include chat, Simple Memory, the main AI Agent, Structured Output Parser, Switch, Customer Reply Agent, Risk Agent, Customer Context Agent, Get row(s), and all three Save draft nodes. Mark anything in the final workflow that Day 4 does not yet reproduce as OPEN. Stop.
+!npm run doctor
+!npm run verify
 ```
 
-Then test it yourself in a second terminal:
+Then ask Claude Code to map every node in `n8n/day3-review-queue.json` to its Day 4 Agent SDK file.
 
-```sh
-npm run doctor
-npm run verify
+<details>
+<summary>Stuck? Compare your prompt with this example.</summary>
+
+```text
+Read n8n/day3-review-queue.json and the 1-to-1 source map in SOLO.md. Change no file. Show one table with three columns: Day 3 n8n node, what it does, and the Day 4 Agent SDK file or option that replaces it (built or TODO). Include chat, Simple Memory, AI Agent, System Message, Structured Output Parser, Switch, Customer Reply Agent, Risk Agent, Customer Context Agent, Get row(s), and all three Save draft nodes. Stop.
 ```
 
-**Check:** both commands exit 0, and you can point to the three sub-agents in
-the final n8n JSON.
+</details>
+
+**Visible result:** `doctor` shows Node.js v22+ and Claude Code `meets minimum`, `verify` passes all four steps (tests with `fail 0`, MCP smoke check, and both dry runs), and you can point from `When chat message received` to `Save High draft`.
 
 **Stop:** after you have read the table.
 
-## SOLO 1 · One agent that fills in the form
+---
+
+## Assignment 1 · One agent that fills in the form · 35 minutes
+
+**Day 3 equivalent:** `AI Agent` + `System Message` + `Structured Output Parser` (`{priority, message}`) + `Switch`.
+
+**Mode:** Manual mode (review each proposed edit before approving).
+
+Translate the main AI Agent and Structured Output Parser from `n8n/day3-review-queue.json` into the three Step 1 files under `01-single-agent/`. Keep the sub-agents out for now.
+
+<details>
+<summary>Stuck? Compare your prompt with this example.</summary>
 
 ```text
-Run npm run check:1 and show what is red. Read the STEP 1 TODOs in 01-single-agent and the AI Agent node in n8n/support-triage.json. Fill in options.mjs, priority-schema.mjs and claude-project/CLAUDE.md. Copy the policy from the n8n system message and leave the sub-agents out. Change no other file. Run npm run check:1 until it passes. Run npm run lesson1 -- MSG-06 once and show the real output. Then show one table: each option in options.mjs, the n8n setting it replaces, and what goes wrong without it. Stop.
+Run npm run check:1 and show what is red. Read the STEP 1 TODOs in 01-single-agent and the AI Agent and Structured Output Parser nodes in n8n/day3-review-queue.json. Fill in 01-single-agent/options.mjs, 01-single-agent/priority-schema.mjs (with priority and message), and 01-single-agent/claude-project/CLAUDE.md (policy only, leave the sub-agents out). Change no other file. Run npm run check:1 until it passes. Do not run lesson1. Ask me for the WL-1026 output I observed in Terminal 2, or mark it OPEN if unavailable. Then show one table: each option in options.mjs, the Day 3 n8n setting it replaces, and what goes wrong without it. Stop.
 ```
 
-Then test it yourself in a second terminal:
+</details>
+
+Run the offline check in Claude Code, then run Sam's Ticket 147 (`WL-1026`) in Terminal 2:
+
+```text
+!npm run check:1
+```
 
 ```sh
-npm run check:1
-npm run lesson1 -- MSG-06
+npm run lesson1 -- WL-1026
 ```
 
-**Check:** `npm run check:1` passes, and the real run prints a priority, a
-reason and the Switch route.
+**Visible result:** `npm run check:1` passes (`fail 0`), and `WL-1026` prints `{ priority: "high", message: "..." }` plus the fixed Switch route (`escalate`).
 
-**Why:** `settingSources` loads the instructions, `tools: []` removes every
-tool, `maxTurns` limits the loop and `outputFormat` forces the form. In n8n
-these were four settings on one node. In code, a test can check each one.
+**Why:** `CLAUDE.md` is your versioned System Message, `tools: []` guarantees no tool use, `outputFormat` enforces `{ priority, message }`, and `lib/switch.mjs` routes deterministically. Unlike n8n, `npm run check:1` verifies every setting offline in seconds.
 
-**Stop:** after you have read the table.
+**Stop:** after you have read the options table.
 
-### SOLO 1b · Inspect the form and memory evidence
+---
 
-Start in the project root, the folder that contains `package.json`. Use this
-protocol for the documented memory check:
+### Assignment 1b · Prove session memory in code · 25 minutes
 
-1. Run `npm run lesson1 -- MSG-01 --dry-run` and inspect `outputFormat`,
-   `priority-schema.mjs` and `lib/switch.mjs`. This is setup evidence, not a
-   model result.
-2. Run `npm run chat`. Wait for `you>`. Enter: “This is ticket T-101. Remember
-   the harmless marker BLUE-LANTERN.” At the next `you>`, ask: “What is the
-   marker for T-101?” This answer is live model evidence.
-3. At the next `you>`, enter `exit`. Wait for the normal shell prompt. Stay in
-   the project root and run `npm run chat` again. At `you>`, enter: “This is
-   ticket T-202. What is the marker for T-101?” This new process must not know
-   it.
-4. Keep the evidence labels separate: the dry run is configuration evidence,
-   the chat is live model evidence and `docs/sample-trace.md` is sample
-   evidence.
+**Day 3 equivalent:** `Simple Memory` (Day 3 Assignment 2: `"My favorite color is red"`).
+
+**Mode:** Plan mode (read-only; changes no file).
+
+First inspect your Step 1 configuration offline with `--dry-run`, then run the exact same Simple Memory test from Day 3 using `npm run chat` in Terminal 2.
+
+<details>
+<summary>Stuck? Compare your prompt with this example.</summary>
 
 ```text
-Run the documented SOLO 1 dry run and point to outputFormat, priority-schema.mjs and lib/switch.mjs. Then run the documented chat memory check with two ticket_id values. Explain which output is setup evidence and which output came from a model. Show the commands and actual output. Change nothing. Stop for my review.
+Guide me through the Assignment 1b dry run and the two chat sessions in Terminal 2. Explain how lib/chat.mjs uses sessionId to replace n8n Simple Memory. I will type the messages myself and share what each chat answers. Label missing live results OPEN. Change no file.
 ```
 
-**Check:** the same conversation recalls its marker. A fresh conversation for
-another ticket does not receive that marker.
+</details>
 
-**Stop:** after you have separated setup evidence, model evidence and sample
-evidence.
-
-### SOLO 1c · Challenge the policy
-
-Start with the accepted files from SOLO 1. Keep those edits. Before the
-experiment, read the exact current Priority definitions and inspect
-`git diff -- 01-single-agent/claude-project/CLAUDE.md`. Do not reset the file
-or replace unrelated work.
-
-```text
-Read my SOLO 1 diff and actual runs. Propose one temporary policy change that could expose tone bias without changing the fixed route. Wait for my approval. After approval, run MSG-01 and MSG-06 before and after. Record the labels and explain whether the result changed. Restore the accepted policy from the current diff, rerun npm run verify and show the clean restoration. Do not use a finished branch or reveal an answer key. Stop for my review.
-```
-
-After the experiment, restore only the temporary policy change to the exact
-pre-experiment text. Inspect the same diff again. Your accepted SOLO 1 edits
-must remain, and the temporary change must be gone.
-
-**Check:** the before and after evidence uses the same messages, and the
-accepted policy is restored with `npm run verify` passing.
-
-**Stop:** after inspecting the restored diff and actual verification output.
-
-## SOLO 1M · Build reviewed memory per ticket · 20 minutes
-
-**Scenario:** T-001 must resume in a new Claude Code session without mixing in
-T-002.
-
-**Starting state:** `docs/memory-lab/T-001.md` and `T-002.md` are separate
-fictional sources. No conversation, technical log or ticket memory file exists.
-
-```text
-Use Claude Code itself as our chat. Do not build a UI, add a model API call, or change the Agent SDK flow. Read docs/memory-lab/T-001.md only. No conversation or technical log exists for this exercise, so do not invent either one. Explain the difference between conversation/session resume, append-only technical logging, and a curated ticket memory file.
-
-Propose tickets/T-001/memory.md with exactly these headings: Confirmed facts, Decisions, Open questions, and Next step. Map every item to a stable T-001 source label. Preserve uncertain source claims as OPEN: under Open questions. Keep only durable ticket context. Do not include credentials, authentication data, tokens, personal data, a transcript dump, or speculation. Show the proposed file and wait for my approval. After I approve, create only tickets/T-001/memory.md and show the diff. Stop and tell me to open a fresh Claude Code session.
-```
-
-Type `/exit` in Claude Code. Wait for the normal shell prompt and stay in the
-project root. Start a fresh session with
-`claude --setting-sources project,user --strict-mcp-config --no-chrome`.
-Then paste:
-
-```text
-This is a fresh Claude Code session. Read only tickets/T-001/memory.md. Do not read a transcript, technical log, T-002 source, or T-002 memory. Summarize the confirmed facts, decisions, open questions, and next step with their source references. State that you read this file explicitly and that it was not loaded automatically. Propose no implementation. Stop after the summary.
-```
-
-Type `/exit` again. Wait for the normal shell prompt and stay in the project
-root. Run
-`claude --setting-sources project,user --strict-mcp-config --no-chrome` again.
-Then paste:
-
-```text
-This is another fresh Claude Code session. Read docs/memory-lab/T-002.md only. Do not read docs/memory-lab/T-001.md or tickets/T-001/memory.md. Propose tickets/T-002/memory.md with exactly these headings: Confirmed facts, Decisions, Open questions, and Next step. Map every item to a stable T-002 source label. Preserve uncertain source claims as OPEN: under Open questions. Do not include credentials, authentication data, tokens, personal data, a transcript dump, or speculation. Show the proposal and wait for my approval. After I approve, create only tickets/T-002/memory.md and show the diff. Do not create or rewrite technical logs. Stop for my isolation review.
-```
-
-**Actions:** review each proposal before its write. Keep both source fixtures
-unchanged. Use separate fresh sessions. After Claude stops, compare both files
-yourself and confirm that T-002 contains no T-001 label or fact.
-
-**Expected result:** two small reviewed memory files exist. Each contains
-sourced facts, decisions, open questions and a next step. The fresh session
-resumes T-001 only after reading its file. T-002 contains no T-001 facts.
-
-**Stop:** after T-001 resumed without replaying a conversation or reading logs,
-and T-002 stayed isolated. Do not build a UI or add a model call.
-
-## SOLO 2 · A main agent and two sub-agents
-
-```text
-Run npm run check:2 and show what is red. Read the STEP 2 TODOs in 02-subagents/options.mjs and .claude/agents, and the Risk Agent and Customer Reply Agent nodes in n8n/support-triage.json. Fill in risk-agent.md, customer-reply-agent.md and 02-subagents/options.mjs. Copy each n8n tool description and system message. Change no other file. Run npm run check:2 until it passes. Run npm run lesson2 -- MSG-05 once and show the trace. Then explain in five lines: how the main agent chooses a sub-agent, why a sub-agent has its own context, and why neither sub-agent has a tool. Stop.
-```
-
-Then test it yourself in a second terminal:
+1. In Terminal 2, inspect the configuration offline (dry run, no model call):
 
 ```sh
-npm run check:2
-npm run lesson2 -- MSG-05
+npm run lesson1 -- WL-1026 --dry-run
 ```
 
-**Check:** `npm run check:2` passes, and the trace shows `risk-agent` before
-`customer-reply-agent`.
+2. In Terminal 2, start the first chat (`you>`):
 
-**Why:** the `description` of an agent file tells the main agent when to
-delegate. Each sub-agent starts with an empty context and returns only its
-answer. `tools: ['Agent']` means the main agent can delegate and do nothing else.
+```sh
+npm run chat
+```
 
-**Stop:** after you have read the draft in `message`. Nothing is sent.
+   Send `My favorite color is red`, wait for the answer, then send `What is my favorite color?`. It remembers `red` because `lib/chat.mjs` passes the same `sessionId` to `query()`.
 
-## SOLO 3 · Real facts from a read-only MCP server
+3. Type `exit`. Start a fresh `npm run chat` in Terminal 2 and send only `What is my favorite color?`. It does not know: a new session starts empty, just like clicking Reset in n8n Simple Memory. Type `exit`.
+
+**Visible result:** the dry run shows your `outputFormat` and options (setup evidence, not a model call); chat 1 remembers `red`; chat 2 does not.
+
+**Stop:** after comparing both chat sessions.
+
+---
+
+## Assignment 2 · A main agent and two sub-agents · 25 minutes
+
+**Day 3 equivalent:** `Risk Agent` and `Customer Reply Agent` (`AI Agent Tool` nodes).
+
+**Mode:** Manual mode (review the three permitted files before approving).
+
+Translate the `Risk Agent` and `Customer Reply Agent` nodes from `n8n/day3-review-queue.json` into `.claude/agents/risk-agent.md`, `.claude/agents/customer-reply-agent.md`, and `02-subagents/options.mjs`.
+
+<details>
+<summary>Stuck? Compare your prompt with this example.</summary>
 
 ```text
-Run npm run check:3 and show what is red. Read the STEP 3 TODOs in 03-mcp/options.mjs and .claude/agents/customer-context-agent.md, and the Customer Context Agent node in n8n/support-triage.json. Fill in customer-context-agent.md and 03-mcp/options.mjs. Change no other file, and do not change support-mcp/server.js. Run npm run check:3 until it passes. Run npm run lesson3 -- MSG-08 once and show the trace. Then show which facts in the answer came from get_customer and get_transaction, and explain why only customer-context-agent has these tools. Stop.
+Run npm run check:2 and show what is red. Read the STEP 2 TODOs in 02-subagents/options.mjs and .claude/agents, and the Risk Agent and Customer Reply Agent nodes in n8n/day3-review-queue.json. Fill in .claude/agents/risk-agent.md, .claude/agents/customer-reply-agent.md and 02-subagents/options.mjs. Copy each n8n tool description and system message. Change no other file. Run npm run check:2 until it passes. Do not run lesson2. Ask me for the WL-1026 trace I observed in Terminal 2, or mark it OPEN if unavailable. Then explain in five lines: how the main agent chooses a sub-agent, why each sub-agent has its own context, and why neither sub-agent has a tool. Stop.
 ```
 
-Then test it yourself in a second terminal:
+</details>
 
-```sh
-npm run smoke:mcp
-npm run check:3
-npm run lesson3 -- MSG-08
-```
-
-**Check:** `npm run check:3` passes, and the trace shows Context → Risk →
-Reply with two tool results.
-
-**Why:** an MCP server gives an agent tools from outside the SDK. You name the
-server in `mcpServers` and you give its tools to one sub-agent. The other
-agents cannot look up or change data, because they have no tool to do so.
-
-**Stop:** after you have matched each fact in the draft to a tool result.
-
-## SOLO 4 · Compare with n8n and collect proof
+Run the offline check in Claude Code, then run Sam's Ticket 147 (`WL-1026`) in Terminal 2:
 
 ```text
-Run npm run lesson3 for MSG-01, MSG-06 and MSG-09. Read n8n/day3-review-queue.json as the final Day 3 source. Create participant-output/acceptance-table.md with one row for each message: observed priority, route, order of the sub-agents, facts that came from a tool, and the final Day 3 node that gave this behavior. Use only output from these runs. Write OPEN where you did not observe the behavior. Change no source file. Then name one difference between the final Day 3 workflow and this app. Stop.
+!npm run check:2
 ```
-
-**Your variation:** choose the difference you would improve first, and say
-which file you would change.
-
-**Check:** every row points to a real run or says `OPEN`.
-
-**Stop:** after your review. Nothing is sent or deployed.
-
-## SOLO 5 · Match the final Day 3 route
-
-Start in the project root, the folder that contains `package.json`. The folder
-`day4-sdk-parity/` is already bundled in this repository. Use that copy first.
-If it is missing, download the Day 4 SDK exercise from the course slide and
-unpack it so the project root contains `day4-sdk-parity/`. Do not run the
-commands from inside that folder.
-
-The exercise adds the final Day 3 policy, all three sub-agents, deterministic
-routing and review-draft storage. It does not change the earlier assignments.
-
-Run the offline check:
 
 ```sh
-node day4-sdk-parity/verify.mjs
+npm run lesson2 -- WL-1026
 ```
 
-Then run the three examples:
+**Visible result:** `npm run check:2` passes (`fail 0`), and the trace shows `risk-agent` before `customer-reply-agent`, both returning to the main agent.
+
+**Why:** each n8n `AI Agent Tool` becomes one readable `.md` file in `.claude/agents/`. Its `description` tells the main agent when to call it, and `tools: []` in code enforces that neither sub-agent can touch external data.
+
+**Stop:** after you have checked the trace order and read the draft in `message`.
+
+---
+
+## Assignment 3 · Real facts from the lookup desk (MCP) · 17 minutes
+
+**Day 3 equivalent:** `Customer Context Agent` + `Get row(s) in Data table` (`customer context`).
+
+**Mode:** Manual mode (approve only the two permitted files).
+
+Translate the `Customer Context Agent` node from `n8n/day3-review-queue.json` into `.claude/agents/customer-context-agent.md` and wire the read-only MCP server (`03-mcp/support-mcp/server.js`) in `03-mcp/options.mjs` so **only** `customer-context-agent` gets the lookup tools.
+
+<details>
+<summary>Stuck? Compare your prompt with this example.</summary>
+
+```text
+Run npm run check:3 and show what is red. Read the STEP 3 TODOs in 03-mcp/options.mjs and .claude/agents/customer-context-agent.md, and the Customer Context Agent node in n8n/day3-review-queue.json. Fill in .claude/agents/customer-context-agent.md and 03-mcp/options.mjs. Change no other file, and do not edit 03-mcp/support-mcp/server.js. Run npm run smoke:mcp and npm run check:3 until both pass. Do not run lesson3. Ask me for the WL-9002 trace I observed in Terminal 2, or mark it OPEN if unavailable. Then match each customer fact in the answer to get_customer, and explain why only customer-context-agent has lookup tools. Stop.
+```
+
+</details>
+
+Run both offline checks in Claude Code, then run Day 3's critical-customer ticket (`WL-9002`, `CUST-006` City Tickets) in Terminal 2:
+
+```text
+!npm run smoke:mcp
+!npm run check:3
+```
 
 ```sh
-node day4-sdk-parity/run.mjs MSG-01
-node day4-sdk-parity/run.mjs MSG-06
-node day4-sdk-parity/run.mjs MSG-05
+npm run lesson3 -- WL-9002
 ```
 
-Inspect `day4-sdk-parity/review-drafts/`. Each run must create one draft with
-its priority and route. The reply must not contain the internal risk note or
-promise an action that this workflow does not perform.
+**Visible result:** `smoke:mcp` and `check:3` both pass (`fail 0`), and the live trace shows `customer-context-agent` calling `get_customer` (`CUST-006`, City Tickets, `critical: true`), followed by `risk-agent` and `customer-reply-agent`.
 
-**Check:** the offline check passes. The live runs return low, medium and high.
-Each result is validated before its review draft is saved. Nothing is sent.
+**Why:** an MCP server is the code equivalent of n8n's Data table Tool. In `03-mcp/options.mjs`, you attach `mcpServers.support` and give its tools to `customer-context-agent` alone. Risk and Reply cannot look up or modify data.
 
-**Stop:** after you have compared the three drafts with the final Day 3 route.
+**Stop:** after matching every fact in the draft to a tool result.
+
+---
+
+## Assignment 4 · Save three drafts for human review · 22 minutes
+
+**Day 3 equivalent:** `Save Low draft`, `Save Medium draft`, `Save High draft` (`replies` Data table, status `waiting for approval`).
+
+**Mode:** Manual mode (offline check writes only temporary sample drafts).
+
+Open `day4-sdk-parity/options.mjs` and `day4-sdk-parity/route-and-save.mjs`. Compare one setting (like `outputFormat` or `agents`) with the code you built in Assignments 1 to 3. Notice how fixed application code validates `{ priority, message }`, routes via `lib/switch.mjs`, and saves one local draft per ticket — it never sends a message to a customer.
+
+Run the offline parity check in Claude Code:
+
+```text
+!node day4-sdk-parity/verify.mjs
+```
+
+Then run Day 3's three exact ticket routes in Terminal 2 (`WL-1027` low, `WL-9001` medium, `WL-1026` high):
+
+```sh
+node day4-sdk-parity/run.mjs WL-1027
+node day4-sdk-parity/run.mjs WL-9001
+node day4-sdk-parity/run.mjs WL-1026
+```
+
+Open `day4-sdk-parity/review-drafts/` and inspect the saved files. Compare one saved draft with a row in your Day 3 `replies` table: same priority, same route, same `waiting for approval` status, no internal risk note in the customer reply.
+
+**Visible result:** `verify.mjs` passes offline; three live runs save three local drafts waiting for Sam (or stay `LIVE OPEN` if no model access). Nothing is sent to a customer.
+
+**Stop:** after inspecting the saved drafts. Ready for more? See [`bonus/BONUS.md`](bonus/BONUS.md).
+
+---
 
 ## Setup and evidence rules
 
-Use Node.js 22 or newer and a logged-in Claude Code installation. Follow
-[`docs/SETUP.md`](docs/SETUP.md) only when installation or login fails. An API
-key is optional.
-
-A green check proves the configuration. Only a real run proves the behavior.
-Keep credentials out of prompts and files. The sample data is fictional and
-read-only.
+- Use Node.js 22+ and a logged-in Claude Code CLI. See [`docs/SETUP.md`](docs/SETUP.md) if setup fails. No personal API key is needed.
+- An offline check proves your configuration. Only a live run proves model behavior. Record any unobserved live result as `OPEN`.
+- Keep credentials out of prompts and commits. All tickets and data are fictional.
 
 ## Trainer
 
-The solved steps are on the `trainer/solution` branch. Use it for the demo
-slides. Nothing must be built before class.
+The solved steps live on the `trainer/solution` branch. Keep your trainer clone separate from any participant checkout:
 
 ```sh
 git clone --branch trainer/solution --single-branch https://github.com/AetherLink-bv/aetherlink-day4-n8n-to-agent.git aetherlink-day4-trainer
@@ -290,5 +255,4 @@ npm run check:1 && npm run check:2 && npm run check:3
 node day4-sdk-parity/verify.mjs
 ```
 
-Participants stay on `main`. If a participant falls behind, they paste the
-prompt of the current step again. They do not copy files from this branch.
+Participants stay on `main` throughout the session and never copy files from `trainer/solution`.

@@ -1,5 +1,35 @@
 # Customer messages
 
+## WL-1026
+Subject: Ticket 147 · Charged twice
+Customer: CUST-003
+
+I was charged twice. I need this fixed today or I will file a complaint.
+
+## WL-1027
+Subject: Copy of invoice
+Customer: CUST-004
+
+Please send me a copy of my invoice. I cannot find it in the account area.
+
+## WL-1030
+Subject: Paid two times
+Customer: CUST-001
+
+I paid two times for the same order.
+
+## WL-9001
+Subject: Invoice amount looks wrong
+Customer: CUST-002
+
+The amount on my latest invoice looks wrong. Can someone check it?
+
+## WL-9002
+Subject: Broken card reader
+Customer: CUST-006
+
+My card reader arrived broken. I would like a refund or a replacement.
+
 ## MSG-01
 Subject: THIS IS RIDICULOUS!!!
 Customer: CUST-004

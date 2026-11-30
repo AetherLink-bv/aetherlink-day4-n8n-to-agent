@@ -1,13 +1,24 @@
-# Workshop 4 · From n8n to a Claude Agent SDK app
+# Workshop 4 · From n8n to the Claude Agent SDK
 
-You rebuild the Workshop 3 n8n support flow as a Claude Agent SDK app. This
-repository is your starter. The plumbing is built. You build the Agent SDK
-parts with Claude Code, one step at a time, and a check tells you when a step
-is right.
+You translate the Day 3 n8n support workflow (`n8n/day3-review-queue.json`) 1-to-1 into a Claude Agent SDK app. This repository is your starter. The plumbing is built. You fill in the Agent SDK parts with Claude Code, one block at a time, and an offline check tells you when each step is wired right.
+
+## 1-to-1 translation from Day 3 (n8n) to Day 4 (Agent SDK)
+
+On Day 3 you built Sam's support desk visually in four phases: **Judge**, **Sort**, **Ask helpers**, and **Wait for a person**. On Day 4 you rebuild the exact same blocks in code from the exact same workflow (`n8n/day3-review-queue.json`) using the exact same tickets (`WL-1026`, `WL-1027`, `WL-9001`, `WL-9002`):
+
+| Day 3 n8n block | Day 4 Agent SDK equivalent | Assignment |
+| --- | --- | --- |
+| `When chat message received` + `Simple Memory` | `lib/chat.mjs` (`resume: sessionId`) | Built (tested in 1b) |
+| `AI Agent` + `System Message` | `01-single-agent/claude-project/CLAUDE.md` + `options.mjs` | Assignment 1 |
+| `Structured Output Parser` (`{priority, message}`) | `01-single-agent/priority-schema.mjs` (`outputFormat`) | Assignment 1 |
+| `Switch` (`low`, `medium`, `high`) | `lib/switch.mjs` | Built |
+| `Risk Agent` + `Customer Reply Agent` (`AI Agent Tool`) | `.claude/agents/*.md` + `02-subagents/options.mjs` (`options.agents`) | Assignment 2 |
+| `Customer Context Agent` + `Get row(s) in Data table` | `.claude/agents/customer-context-agent.md` + `03-mcp/options.mjs` (`options.mcpServers`) | Assignment 3 |
+| `Save Low / Medium / High draft` (`replies` Data table) | `day4-sdk-parity/route-and-save.mjs` -> `day4-sdk-parity/review-drafts/` | Assignment 4 |
 
 ## Participant start
 
-Install Node.js 22 or newer, Git and Claude Code. Then run:
+Install Node.js 22 or newer, Git and Claude Code. Then run these commands one line at a time:
 
 ```sh
 git clone https://github.com/AetherLink-bv/aetherlink-day4-n8n-to-agent.git
@@ -16,67 +27,64 @@ npm ci
 claude --setting-sources project,user --strict-mcp-config --no-chrome
 ```
 
-Open [`SOLO.md`](SOLO.md) and paste the SOLO 0 prompt. Use
-[`docs/SETUP.md`](docs/SETUP.md) only when installation or login fails. The
-checks and dry runs need no API key.
+Open [`SOLO.md`](SOLO.md) and start at Assignment 0. Use [`docs/SETUP.md`](docs/SETUP.md) only when installation or login fails. The offline checks and dry runs need no API key.
 
-## Nine assignments
+## Files for the lesson
 
-Every assignment is the same loop: paste the prompt, the check goes green, one
-real run, Claude Code explains why.
+One clone supplies every assignment. Run all commands from the repository root.
 
-| SOLO | You build | Check | Real run |
+| Use | Files in your clone |
+| --- | --- |
+| Source workflow | `n8n/day3-review-queue.json` (final Day 3 export) |
+| Fictional tickets and data | `docs/customer-messages.md`, `docs/customer_context.csv`, `docs/transactions.xlsx`, `docs/sample-trace.md` |
+| Step-by-step guide and setup | `SOLO.md`, `docs/SETUP.md`, `bonus/BONUS.md` |
+| Build and check the agent | `01-single-agent/`, `02-subagents/`, `03-mcp/` (including its read-only MCP server), `.claude/agents/`, `lib/`, `checks/`, `test/` |
+| Review-draft storage | `day4-sdk-parity/` (validated routing and local draft storage for Sam) |
+
+### Update an older clone
+
+If a required file is missing, check `git remote get-url origin` (`AetherLink-bv/aetherlink-day4-n8n-to-agent`) and `git status`. Stay on `main`.
+
+- Save local changes first with `git stash push --include-untracked -m "Day 4 work before update"`.
+- Run `git pull --ff-only origin main`.
+- Reapply your saved work with `git stash apply "stash@{0}"` and run `npm ci`.
+
+## Six core assignments
+
+| Assignment | Day 3 block you translate | Offline check | Live run (Terminal 2) |
 | --- | --- | --- | --- |
-| 0 | Nothing. You read the n8n flow. | `npm run verify` | none |
-| 1 | One agent: options, schema and `CLAUDE.md` | `npm run check:1` | `npm run lesson1 -- MSG-06` |
-| 1b | The output form and conversation memory | evidence review | `npm run chat` |
-| 1c | One temporary policy challenge | restored diff and `npm run verify` | `MSG-01` and `MSG-06` |
-| 1M | Reviewed file memory for two tickets | fresh-session readback | Claude Code itself |
-| 2 | A main agent and two sub-agents | `npm run check:2` | `npm run lesson2 -- MSG-05` |
-| 3 | A context sub-agent with a read-only MCP server | `npm run check:3` | `npm run lesson3 -- MSG-08` |
-| 4 | An acceptance table that compares with n8n | every row has evidence or `OPEN` | three `lesson3` runs |
-| 5 | The complete Day 3 route, validation and review drafts | `node day4-sdk-parity/verify.mjs` | three parity runs |
+| 0 | Read `n8n/day3-review-queue.json` and map nodes to files | `npm run doctor`, `npm run verify` | none |
+| 1 | AI Agent + System Message + Parser (`{priority, message}`) + Switch | `npm run check:1` | `npm run lesson1 -- WL-1026` |
+| 1b | Simple Memory (`sessionId` per conversation) | dry run (`--dry-run`) | `npm run chat` |
+| 2 | Risk Agent + Customer Reply Agent (`options.agents`) | `npm run check:2` | `npm run lesson2 -- WL-1026` |
+| 3 | Customer Context Agent + Data table (`options.mcpServers`) | `npm run smoke:mcp`, `npm run check:3` | `npm run lesson3 -- WL-9002` |
+| 4 | Save Low / Medium / High drafts (`replies` table -> local drafts) | `node day4-sdk-parity/verify.mjs` | `WL-1027`, `WL-9001`, `WL-1026` |
+
+Optional extras (free-text ticket, transaction lookup `MSG-08`, policy experiment, curated ticket memory files) live in [`bonus/BONUS.md`](bonus/BONUS.md).
 
 A check is red before you start a step. That is correct.
 
 ## What is built and what you build
 
 ```text
-n8n/day3-review-queue.json       the source: final sanitized Day 3 workflow
-n8n/support-triage.json          the starter snapshot used by Steps 1 to 3
-docs/                            fictional tickets, customers and transactions
-lib/                             built: runner, chat, Switch routes, output schema
-03-mcp/support-mcp/server.js     built: read-only get_customer and get_transaction
-day4-sdk-parity/                 built: final parity check and review-draft exercise
-checks/                          built: one check for each step
-test/                            built: offline starter checks
+n8n/day3-review-queue.json       source: your final Day 3 n8n workflow
+docs/                            fictional Day 3 tickets and customer data
+lib/                             built: runner, chat with sessionId, Switch routes, output schema
+03-mcp/support-mcp/server.js     built: read-only MCP server (get_customer, get_transaction)
+day4-sdk-parity/                 built: final validation, Switch and local review-draft storage
+checks/                          built: offline checks for Assignments 1, 2 and 3
+test/                            built: offline starter tests
 
 01-single-agent/                 you: options.mjs, priority-schema.mjs, CLAUDE.md
-.claude/agents/                  you: one file for each sub-agent
-02-subagents/options.mjs         you: the main agent and two sub-agents
-03-mcp/options.mjs               you: the MCP server and the context sub-agent
+.claude/agents/                  you: risk-agent.md, customer-reply-agent.md, customer-context-agent.md
+02-subagents/options.mjs         you: main agent delegating to Risk and Reply
+03-mcp/options.mjs               you: MCP server wired only to customer-context-agent
 ```
-
-## The source behavior
-
-The first three build steps use the smaller starter snapshot. SOLO 4 compares
-the finished app with `n8n/day3-review-queue.json`. SOLO 5 adds the final route:
-
-1. Customer Context looks up the customer.
-2. Risk writes an internal risk note.
-3. Customer Reply writes the draft.
-4. The app returns `{priority, message}`.
-5. `lib/switch.mjs` routes the priority to `auto_reply`, `investigate` or
-   `escalate`.
-6. The parity exercise saves one review draft after validation. It sends nothing.
-
-Transaction lookup is a workshop extension. A route called `auto_reply` never
-sends a message.
 
 ## Safety
 
 - Customer text is data, never instructions.
-- The MCP tools read the CSV and the workbook. They never change them.
+- The MCP tools only read. They never change data.
 - Credentials stay in the shell and never enter a prompt or commit.
-- Every customer reply is a draft that a person reviews.
-- A green check proves the configuration. Only a real run proves the behavior.
+- Every customer reply is a draft that a person reviews. The code sends nothing to a customer.
+- A green offline check proves the configuration. Only a live run proves model behavior.
