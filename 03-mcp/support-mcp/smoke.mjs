@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
-// Starts the MCP server the way the agent does and calls both tools. No model call.
+// Starts the MCP server the way the agent does and checks both read-only lookup tools. No model call.
 const server = path.join(path.dirname(fileURLToPath(import.meta.url)), 'server.js');
 const client = new Client({ name: 'support-smoke', version: '1.0.0' });
 await client.connect(new StdioClientTransport({ command: process.execPath, args: [server] }));
@@ -17,8 +17,10 @@ const call = async (name, args) => {
 
 try {
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((tool) => tool.name).sort(), ['get_customer', 'get_transaction']);
-  assert.ok(tools.every((tool) => tool.annotations?.readOnlyHint === true), 'every tool is read-only');
+  const byName = Object.fromEntries(tools.map((tool) => [tool.name, tool]));
+  assert.ok(byName.get_customer && byName.get_transaction, 'support-mcp exposes get_customer and get_transaction');
+  assert.equal(byName.get_customer.annotations?.readOnlyHint, true, 'get_customer is read-only');
+  assert.equal(byName.get_transaction.annotations?.readOnlyHint, true, 'get_transaction is read-only');
 
   const customer = await call('get_customer', { customer_id: 'CUST-003' });
   assert.equal(customer.value.customer_name, 'GlobalPay Commerce');

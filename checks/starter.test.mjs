@@ -5,8 +5,8 @@ import { read, root } from './helpers.mjs';
 
 // Only for the main branch in CI. It fails as soon as a participant builds a step, so it is not part of npm test.
 test('the starter leaves every build step to the participant', () => {
-  for (const file of ['01-single-agent/options.mjs', '01-single-agent/priority-schema.mjs', '02-subagents/options.mjs', '03-mcp/notes-mcp/server.js', '03-mcp/options.mjs']) {
-    assert.match(read(file), /STEP \dA?\b/, `${file} still has its TODOs`);
+  for (const file of ['01-single-agent/options.mjs', '01-single-agent/priority-schema.mjs', '02-subagents/options.mjs', '03-mcp/options.mjs', '03-mcp/support-mcp/server.js']) {
+    assert.match(read(file), /STEP \d[AB]?\b/, `${file} still has its TODOs`);
   }
   for (const agent of ['risk-agent', 'customer-reply-agent', 'customer-context-agent']) {
     assert.match(read(`.claude/agents/${agent}.md`), /TODO \(Step \d\)/, `${agent}.md still has its TODOs`);

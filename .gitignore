@@ -4,9 +4,8 @@ node_modules/
 !.env.example
 .claude/settings.local.json
 coverage/
-# Workshop 4 lessons: local labels, notes and drafts
+# Workshop 4 lessons: local labels and drafts
 labels.json
-03-mcp/notes-mcp/notes.json
 !02-subagents/claude-project/output/.gitkeep
 !03-mcp/claude-project/output/.gitkeep
 participant-output/

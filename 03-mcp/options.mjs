@@ -5,15 +5,10 @@ import { workflowOutputSchema } from '../lib/workflow-output.mjs';
 
 const lessonDirectory = path.dirname(fileURLToPath(import.meta.url));
 const supportServer = path.join(lessonDirectory, 'support-mcp', 'server.js');
-const notesServer = path.join(lessonDirectory, 'notes-mcp', 'server.js');
-const contextTools = [
-  'mcp__support__get_customer',
-  'mcp__support__get_transaction',
-  'mcp__notes__list_notes',
-  'mcp__notes__create_note',
-];
+const lookupTools = ['mcp__support__get_customer', 'mcp__support__get_transaction'];
 
-// n8n: Customer Context Agent + Data table Tool. SDK: support-mcp (read-only) + your notes-mcp (list & create only; delete stays blocked).
+// n8n: Customer Context Agent + "Get row(s) in Data table".
+// SDK: one support MCP server connected read-only to customer-context-agent (write/delete CRUD tools stay blocked).
 export function buildOptions() {
   return {
     cwd: path.join(lessonDirectory, 'claude-project'),
@@ -22,15 +17,14 @@ export function buildOptions() {
     disallowedTools: ['WebSearch', 'WebFetch', 'Bash'],
     mcpServers: {
       support: { type: 'stdio', command: 'node', args: [supportServer] },
-      notes: { type: 'stdio', command: 'node', args: [notesServer] },
     },
     agents: {
-      'customer-context-agent': loadAgent('customer-context-agent', contextTools),
+      'customer-context-agent': loadAgent('customer-context-agent', lookupTools),
       'risk-agent': loadAgent('risk-agent'),
       'customer-reply-agent': loadAgent('customer-reply-agent'),
     },
     tools: ['Agent'],
-    allowedTools: ['Agent', ...contextTools],
+    allowedTools: ['Agent', ...lookupTools],
     maxTurns: 10,
     outputFormat: { type: 'json_schema', schema: workflowOutputSchema },
   };
